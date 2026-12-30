@@ -45,7 +45,7 @@ export default function LogStatusScreen() {
           title: 'Status logged!',
           message:
             health === 'struggling'
-              ? `Your ${plant.name} status has been recorded. Check its Maintain tab for watering and pest tips.`
+              ? `Your ${plant.name} status has been recorded. Tap "Find out what's wrong" on its Status tab to diagnose it.`
               : `Your ${plant.name} status has been recorded.`,
           emoji: healthOption(health).emoji,
         },

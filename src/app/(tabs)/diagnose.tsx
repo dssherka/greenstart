@@ -1,71 +1,89 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Card, Screen } from '@/components/screen';
+import { Screen, SectionLabel } from '@/components/screen';
 import { Brand, Radius, Spacing } from '@/constants/theme';
+import { SAMPLE_PLANTS, type Plant } from '@/data/plants';
+import { useGarden } from '@/state/garden';
 
-// The guided flow from the HCI design. Each step becomes its own screen in a later build.
-const STEPS = [
-  'Pick the plant that looks sick',
-  'Describe what you see on the leaves, stems, and roots',
-  'Get a diagnosis, a severity rating, and a treatment plan',
-];
-
+/**
+ * Diagnosis step 1: which plant looks sick? Plants in the user's garden come first,
+ * as in the paper prototype ("From your garden" above "Common plants").
+ */
 export default function DiagnoseScreen() {
-  return (
-    <Screen title="Diagnose a Plant" subtitle="Answer a few questions to find out what's wrong">
-      <Card>
-        {STEPS.map((step, i) => (
-          <View key={step} style={styles.row}>
-            <View style={styles.stepNumber}>
-              <Text style={styles.stepNumberText}>{i + 1}</Text>
-            </View>
-            <Text style={styles.body}>{step}</Text>
-          </View>
-        ))}
-      </Card>
+  const { garden } = useGarden();
+  const inGarden = SAMPLE_PLANTS.filter((p) => garden.some((e) => e.plantId === p.id));
+  const others = SAMPLE_PLANTS.filter((p) => !inGarden.includes(p));
 
-      <View style={styles.buttonDisabled}>
-        <Text style={styles.buttonText}>Start Diagnosis (coming soon)</Text>
-      </View>
+  return (
+    <Screen title="Diagnose a Plant" subtitle="Which plant looks sick?">
+      <Text style={styles.how}>
+        Pick the plant, tick what you see, and get a likely cause, how serious it is, and a treatment plan.
+      </Text>
+
+      {inGarden.length > 0 ? (
+        <>
+          <SectionLabel>From your garden</SectionLabel>
+          <PlantChips plants={inGarden} />
+        </>
+      ) : null}
+
+      <SectionLabel>{inGarden.length > 0 ? 'Other plants' : 'Plants'}</SectionLabel>
+      <PlantChips plants={others} />
     </Screen>
   );
 }
 
+function PlantChips({ plants }: { plants: Plant[] }) {
+  return (
+    <View style={styles.chips}>
+      {plants.map((plant) => (
+        <Pressable
+          key={plant.id}
+          role="button"
+          aria-label={`${plant.name}: check its symptoms`}
+          onPress={() => router.push({ pathname: '/diagnosis/[plantId]', params: { plantId: plant.id } })}
+          style={({ pressed }) => [styles.chip, pressed && styles.pressed]}>
+          <Text style={styles.chipEmoji}>{plant.emoji}</Text>
+          <Text style={styles.chipText}>{plant.name}</Text>
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
-  row: {
+  how: {
+    fontSize: 16,
+    lineHeight: 22,
+    color: Brand.textSecondary,
+    marginTop: -Spacing.two,
+  },
+  chips: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: Spacing.two,
+  },
+  chip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.three,
-    paddingVertical: Spacing.one,
+    gap: Spacing.two,
+    backgroundColor: Brand.card,
+    borderRadius: Radius.large,
+    borderWidth: 2,
+    borderColor: Brand.border,
+    paddingHorizontal: Spacing.three,
+    minHeight: 48,
   },
-  stepNumber: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: Brand.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
+  pressed: {
+    opacity: 0.6,
   },
-  stepNumberText: {
-    color: '#fff',
-    fontWeight: '700',
-    fontSize: 15,
+  chipEmoji: {
+    fontSize: 22,
   },
-  body: {
-    flex: 1,
-    fontSize: 17,
-    color: Brand.text,
-  },
-  buttonDisabled: {
-    backgroundColor: Brand.primary,
-    opacity: 0.5,
-    borderRadius: Radius.medium,
-    paddingVertical: Spacing.three,
-    alignItems: 'center',
-  },
-  buttonText: {
-    color: '#fff',
+  chipText: {
     fontSize: 17,
     fontWeight: '600',
+    color: Brand.text,
   },
 });

@@ -14,6 +14,8 @@ type ConfirmParams = {
   emoji?: string;
   /** "1" adds a "Go to My Garden" link under the Done button. */
   gardenLink?: string;
+  /** "root" makes Done close every screen above the tabs, e.g. after a multi-step flow. */
+  finish?: string;
 };
 
 /**
@@ -21,14 +23,23 @@ type ConfirmParams = {
  * they had, so every save ends with a clear checkmark, a success vibration and a Done button.
  */
 export default function ConfirmScreen() {
-  const { title = 'Done!', message, emoji, gardenLink } = useLocalSearchParams<ConfirmParams>();
+  const { title = 'Done!', message, emoji, gardenLink, finish } = useLocalSearchParams<ConfirmParams>();
 
   useEffect(() => {
     // Vibration is a nice extra; ignore devices that don't support it.
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
   }, []);
 
-  const done = () => (router.canGoBack() ? router.back() : router.replace('/'));
+  const done = () => {
+    if (finish === 'root' && router.canDismiss()) router.dismissAll();
+    else if (router.canGoBack()) router.back();
+    else router.replace('/');
+  };
+
+  const goToGarden = () => {
+    if (router.canDismiss()) router.dismissAll();
+    router.navigate('/garden');
+  };
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -43,7 +54,7 @@ export default function ConfirmScreen() {
       <View style={styles.footer}>
         <PrimaryButton label="Done" onPress={done} />
         {gardenLink === '1' ? (
-          <Pressable role="button" hitSlop={8} onPress={() => router.navigate('/garden')} style={styles.link}>
+          <Pressable role="button" hitSlop={8} onPress={goToGarden} style={styles.link}>
             <Text style={styles.linkText}>Go to My Garden</Text>
           </Pressable>
         ) : null}

@@ -152,7 +152,14 @@ export default function PlantScreen() {
         ) : null}
         {care && tab === 'Grow' ? <GrowTab plant={plant} care={care} growsIndoors={growsIndoors} /> : null}
         {care && tab === 'Maintain' ? <MaintainTab care={care} /> : null}
-        {tab === 'Status' ? <StatusTab plantName={plant.name} entry={entry} onLog={openLog} /> : null}
+        {tab === 'Status' ? (
+          <StatusTab
+            plantName={plant.name}
+            entry={entry}
+            onLog={openLog}
+            onDiagnose={() => router.push({ pathname: '/diagnosis/[plantId]', params: { plantId: plant.id } })}
+          />
+        ) : null}
       </ScrollView>
     </SafeAreaView>
   );
@@ -196,11 +203,12 @@ type StatusTabProps = {
   plantName: string;
   entry: GardenPlant | undefined;
   onLog: () => void;
+  onDiagnose: () => void;
 };
 
 // Empty state from the usability-tested redesign: testers misread a text-only message, so the
 // space shows a large "+" that doubles as the shortcut to log the plant's status.
-function StatusTab({ plantName, entry, onLog }: StatusTabProps) {
+function StatusTab({ plantName, entry, onLog, onDiagnose }: StatusTabProps) {
   if (!entry || entry.logs.length === 0) {
     return (
       <View style={styles.status}>
@@ -220,8 +228,23 @@ function StatusTab({ plantName, entry, onLog }: StatusTabProps) {
     );
   }
 
+  const struggling = entry.logs[0].health === 'struggling';
+
   return (
     <View style={styles.history}>
+      {struggling ? (
+        <Pressable
+          role="button"
+          onPress={onDiagnose}
+          style={({ pressed }) => [styles.diagnoseCallout, pressed && styles.pressed]}>
+          <Ionicons name="medkit" size={22} color={Brand.warning} />
+          <View style={styles.diagnoseText}>
+            <Text style={styles.diagnoseTitle}>Find out what&apos;s wrong</Text>
+            <Text style={styles.diagnoseBody}>Tick the symptoms you see and get a treatment plan.</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={20} color={Brand.warning} />
+        </Pressable>
+      ) : null}
       <PrimaryButton label="Log Status" onPress={onLog} />
       <Card>
         {entry.logs.map((log) => {
@@ -358,6 +381,27 @@ const styles = StyleSheet.create({
   },
   history: {
     gap: Spacing.three,
+  },
+  diagnoseCallout: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.three,
+    backgroundColor: '#FDF0E3',
+    borderRadius: Radius.medium,
+    padding: Spacing.three,
+  },
+  diagnoseText: {
+    flex: 1,
+    gap: 2,
+  },
+  diagnoseTitle: {
+    fontSize: 17,
+    fontWeight: '700',
+    color: Brand.text,
+  },
+  diagnoseBody: {
+    fontSize: 15,
+    color: Brand.textSecondary,
   },
   logRow: {
     flexDirection: 'row',

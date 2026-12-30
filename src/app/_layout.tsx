@@ -39,6 +39,8 @@ function RootNavigator() {
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="plant/[id]/index" />
           <Stack.Screen name="plant/[id]/log" />
+          <Stack.Screen name="diagnosis/[plantId]/index" />
+          <Stack.Screen name="diagnosis/[plantId]/result" />
           <Stack.Screen name="confirm" options={{ gestureEnabled: false }} />
         </Stack.Protected>
         <Stack.Protected guard={!isOnboarded}>
