@@ -1,22 +1,47 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Brand, Radius, Spacing } from '@/constants/theme';
 import type { Plant } from '@/data/plants';
+import type { Fit } from '@/data/recommend';
 
-/** One plant in a list: emoji, name, light and harvest time, and a difficulty badge. */
-export function PlantRow({ plant }: { plant: Plant }) {
+type PlantRowProps = {
+  plant: Plant;
+  /** When given, shows whether the plant suits the user's garden, and why not. */
+  fit?: Fit;
+};
+
+function fitText(fit: Fit) {
+  return fit.fits ? 'Fits your garden' : fit.reasons.join(' · ');
+}
+
+/** One plant in a list: emoji, name, light and harvest time, a difficulty badge, and optional fit. */
+export function PlantRow({ plant, fit }: PlantRowProps) {
   const easy = plant.difficulty === 'Easy';
+  const label = `${plant.name}, ${plant.difficulty}. ${plant.sunlight}, ${plant.daysToHarvest} to harvest.${
+    fit ? ` ${fitText(fit)}.` : ''
+  }`;
+
   return (
-    <View
-      style={styles.row}
-      accessible
-      accessibilityLabel={`${plant.name}, ${plant.difficulty}. ${plant.sunlight}, ${plant.daysToHarvest} to harvest`}>
+    <View style={styles.row} accessible aria-label={label}>
       <Text style={styles.emoji}>{plant.emoji}</Text>
       <View style={styles.text}>
         <Text style={styles.name}>{plant.name}</Text>
         <Text style={styles.meta}>
           {plant.sunlight} · {plant.daysToHarvest}
         </Text>
+        {fit ? (
+          <View style={styles.fitRow}>
+            <Ionicons
+              name={fit.fits ? 'checkmark-circle' : 'alert-circle-outline'}
+              size={16}
+              color={fit.fits ? Brand.primaryDark : Brand.warning}
+            />
+            <Text style={[styles.fitText, { color: fit.fits ? Brand.primaryDark : Brand.warning }]}>
+              {fitText(fit)}
+            </Text>
+          </View>
+        ) : null}
       </View>
       <Text style={[styles.badge, easy ? styles.badgeEasy : styles.badgeMedium]}>{plant.difficulty}</Text>
     </View>
@@ -44,6 +69,17 @@ const styles = StyleSheet.create({
   meta: {
     fontSize: 14,
     color: Brand.textSecondary,
+  },
+  fitRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.one,
+    marginTop: 2,
+  },
+  fitText: {
+    flexShrink: 1,
+    fontSize: 14,
+    fontWeight: '600',
   },
   badge: {
     fontSize: 13,

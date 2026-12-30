@@ -25,8 +25,9 @@ GreenStart works like a fitness app's workout plan: it asks a few questions, the
 |---|---|
 | Tab navigation: Home, Search, Diagnose, Garden | ✅ Built |
 | Plant search with difficulty, sunlight and harvest time | ✅ Built (sample data) |
-| Onboarding: location → sunlight → garden size → experience, saved on the device | ✅ Built |
+| Onboarding: location → sunlight → space (indoors to big backyard) → experience, saved on the device | ✅ Built |
 | Personalized plant picks based on light, space and experience | ✅ Built (sample data) |
+| "Will it grow here?" check on every plant in Search, with plain reasons when it won't | ✅ Built |
 | Home dashboard: weather, quick actions, picks, today's tasks | 🟡 Built; weather and tasks are placeholders |
 | Plant pages with Grow / Maintain / Status tabs | ⏳ Planned |
 | Guided diagnosis → severity rating → treatment plan | ⏳ Planned |
@@ -49,6 +50,8 @@ Findings that shaped the app:
 - Every completed action needs clear confirmation. Testers weren't sure whether a task had finished.
 - Empty states should show what to do next (a "+" to add something), not a message that's easy to misread.
 - Body text stays at 16pt or larger, with simple flows, for older and less tech-comfortable users.
+- Both interviewees grow indoors (or would, without a yard), so onboarding offers an **Indoors** option.
+- Interviewees wanted to know whether a plant would work *before* spending time and money on it, so Search marks each plant "Fits your garden" or says why not (for example "Needs more sun").
 
 ## Tech stack
 

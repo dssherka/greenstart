@@ -4,7 +4,9 @@
  */
 
 export type Sunlight = 'full' | 'partial' | 'shade' | 'unsure';
-export type GardenSize = 'small' | 'medium' | 'large';
+export type OutdoorSize = 'small' | 'medium' | 'large';
+/** Both interviewees grow (or want to grow) indoors, so "indoor" is its own choice. */
+export type GardenSize = 'indoor' | OutdoorSize;
 export type Experience = 'beginner' | 'some' | 'expert';
 
 export type Profile = {
@@ -29,7 +31,8 @@ export const SUNLIGHT_OPTIONS: Option<Sunlight>[] = [
 ];
 
 export const GARDEN_SIZE_OPTIONS: Option<GardenSize>[] = [
-  { value: 'small', emoji: '🪴', label: 'Small', detail: 'Balcony, patio or a few pots' },
+  { value: 'indoor', emoji: '🏠', label: 'Indoors', detail: 'A sunny windowsill or a grow light' },
+  { value: 'small', emoji: '🪴', label: 'Small', detail: 'Balcony, patio or a few outdoor pots' },
   { value: 'medium', emoji: '🌿', label: 'Medium', detail: 'A small yard or raised bed' },
   { value: 'large', emoji: '🌳', label: 'Large', detail: 'A big backyard' },
 ];
@@ -43,6 +46,18 @@ export const EXPERIENCE_OPTIONS: Option<Experience>[] = [
 const SUNLIGHT_VALUES = SUNLIGHT_OPTIONS.map((o) => o.value);
 const SIZE_VALUES = GARDEN_SIZE_OPTIONS.map((o) => o.value);
 const EXPERIENCE_VALUES = EXPERIENCE_OPTIONS.map((o) => o.value);
+
+/** A one-line summary of the answers, e.g. "Boston, MA · Partial sun · Indoors · Beginner". */
+export function describeProfile(profile: Profile): string {
+  const label = <T extends string>(options: Option<T>[], value: T) =>
+    options.find((o) => o.value === value)?.label ?? value;
+  return [
+    profile.location,
+    label(SUNLIGHT_OPTIONS, profile.sunlight),
+    label(GARDEN_SIZE_OPTIONS, profile.gardenSize),
+    label(EXPERIENCE_OPTIONS, profile.experience),
+  ].join(' · ');
+}
 
 /** Checks that every answer is present and valid, e.g. before saving or after reading storage. */
 export function isCompleteProfile(value: unknown): value is Profile {
