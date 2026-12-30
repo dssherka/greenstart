@@ -108,9 +108,9 @@ docs/                     # Design process write-up and screenshots
 
 ## Credits
 
-Built by **Daoud Sherkawi**.
+**Designed by** Rohan Hasabe, Shantanu Dharmadhikari and Daoud Sherkawi, as part of CS 5340 (Human-Computer Interaction) at Northeastern University. The design work covered the research, personas, prototypes and usability testing.
 
-The original research, personas and Figma prototypes were made for CS 5340 (Human-Computer Interaction) at Northeastern University with teammates **Rohan Hasabe** and **Shantanu Dharmadhikari**.
+**Developed by** Daoud Sherkawi.
 
 ## License
 
