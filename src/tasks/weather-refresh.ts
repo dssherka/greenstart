@@ -27,10 +27,13 @@ export const WEATHER_REFRESH_TASK = 'greenstart-weather-refresh';
 const MIN_INTERVAL_MINUTES = 6 * 60;
 
 export type RefreshOutcome = 'updated' | 'skipped' | 'failed';
+/** 'system' = the phone ran the background task; 'direct' = the same steps run from the app (testing). */
+export type RefreshVia = 'system' | 'direct';
 export type LastRefresh = {
   at: string;
   outcome: RefreshOutcome;
   scheduled: number;
+  via?: RefreshVia;
 };
 
 async function readJson(key: string): Promise<unknown> {
@@ -38,38 +41,39 @@ async function readJson(key: string): Promise<unknown> {
   return raw ? JSON.parse(raw) : null;
 }
 
-async function record(outcome: RefreshOutcome, scheduled = 0) {
+async function record(via: RefreshVia, outcome: RefreshOutcome, scheduled = 0) {
   const entry: LastRefresh = {
     at: new Date().toISOString(),
     outcome,
     scheduled,
+    via,
   };
   await AsyncStorage.setItem(STORAGE_KEYS.lastBackgroundRefresh, JSON.stringify(entry));
 }
 
 /** One refresh: the same steps the Home screen takes, using the saved setup and garden. */
-export async function runWeatherRefresh(): Promise<RefreshOutcome> {
+export async function runWeatherRefresh(via: RefreshVia = 'system'): Promise<RefreshOutcome> {
   try {
     if (!(await notificationsWanted()) || !(await permissionGranted())) {
-      await record('skipped');
+      await record(via, 'skipped');
       return 'skipped';
     }
     const profile = await readJson(STORAGE_KEYS.profile);
     if (!isCompleteProfile(profile)) {
-      await record('skipped');
+      await record(via, 'skipped');
       return 'skipped';
     }
     // Indoor gardeners get no weather alerts.
     if (profile.gardenSize === 'indoor') {
       await cancelWeatherNotifications();
-      await record('skipped');
+      await record(via, 'skipped');
       return 'skipped';
     }
 
     const cached = await readCachedForecast(profile.location);
     const forecast = await refreshForecast(profile.location, cached);
     if (!forecast) {
-      await record('skipped');
+      await record(via, 'skipped');
       return 'skipped';
     }
 
@@ -77,18 +81,18 @@ export async function runWeatherRefresh(): Promise<RefreshOutcome> {
     const gardenPlants = SAMPLE_PLANTS.filter((p) => garden.some((e) => e.plantId === p.id));
     const alerts = buildAlerts(forecast.days, forecast.unit, gardenPlants, false);
     const scheduled = await scheduleWeatherNotifications(alerts);
-    await record('updated', scheduled);
+    await record(via, 'updated', scheduled);
     return 'updated';
   } catch {
     // Most likely no network; the notifications already scheduled stay in place.
-    await record('failed').catch(() => {});
+    await record(via, 'failed').catch(() => {});
     return 'failed';
   }
 }
 
 // Must be defined at module scope so the OS can run it while the app is closed.
 TaskManager.defineTask(WEATHER_REFRESH_TASK, async () => {
-  const outcome = await runWeatherRefresh();
+  const outcome = await runWeatherRefresh('system');
   return outcome === 'failed'
     ? BackgroundTask.BackgroundTaskResult.Failed
     : BackgroundTask.BackgroundTaskResult.Success;

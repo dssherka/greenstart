@@ -43,7 +43,11 @@ export default function ConfirmScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <View style={styles.center} accessible aria-live="polite" aria-label={`${title}. ${message ?? ''}`}>
+      <View
+        style={styles.center}
+        accessible
+        aria-live="polite"
+        aria-label={[title, message].filter(Boolean).join(/[.!?]$/.test(title) ? ' ' : '. ')}>
         {emoji ? <Text style={styles.emoji}>{emoji}</Text> : null}
         <View style={styles.check}>
           <Ionicons name="checkmark" size={44} color={Brand.primaryDark} />

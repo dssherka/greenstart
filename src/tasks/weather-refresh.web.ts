@@ -1,11 +1,12 @@
 /** Web stand-in: browsers have no background tasks or notifications, so there is nothing to refresh. */
 
 export type RefreshOutcome = 'updated' | 'skipped' | 'failed';
-export type LastRefresh = { at: string; outcome: RefreshOutcome; scheduled: number };
+export type RefreshVia = 'system' | 'direct';
+export type LastRefresh = { at: string; outcome: RefreshOutcome; scheduled: number; via?: RefreshVia };
 
 export const WEATHER_REFRESH_TASK = 'greenstart-weather-refresh';
 
-export async function runWeatherRefresh(): Promise<RefreshOutcome> {
+export async function runWeatherRefresh(_via: RefreshVia = 'system'): Promise<RefreshOutcome> {
   return 'skipped';
 }
 

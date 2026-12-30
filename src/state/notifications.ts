@@ -1,4 +1,6 @@
+import * as Device from 'expo-device';
 import { useCallback, useEffect, useState } from 'react';
+import { AppState } from 'react-native';
 
 import type { WeatherAlert } from '@/data/weather';
 import {
@@ -52,6 +54,17 @@ export function useWeatherNotifications(alerts: WeatherAlert[] | null) {
     })().catch(() => setStatus('off'));
   }, []);
 
+  // The background task may have run while the app was away; show its latest result on return.
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active')
+        readLastRefresh()
+          .then(setLastRefresh)
+          .catch(() => {});
+    });
+    return () => sub.remove();
+  }, []);
+
   // Reschedule whenever the alerts change. The key keeps unrelated re-renders from rescheduling.
   const alertsKey = alerts ? alerts.map((a) => `${a.kind}:${a.date}:${a.title}:${a.body}`).join('|') : null;
   useEffect(() => {
@@ -79,21 +92,22 @@ export function useWeatherNotifications(alerts: WeatherAlert[] | null) {
   }, []);
 
   /**
-   * Development only: asks the phone to run the background refresh now. If the system can't
-   * (e.g. a simulator), runs the same refresh steps directly so the logic can still be checked.
+   * Development only. On a real phone, asks iOS/Android to run the actual background task (iOS
+   * sends the app to the background to do it; reopen the app to see the result). Simulators can't
+   * run background tasks (Apple's limit) and the request shuts the app down there, so on a
+   * simulator the same refresh steps run directly instead.
    */
   const runRefreshNow = useCallback(async () => {
-    try {
-      await triggerRefreshForTesting();
-    } catch {
-      await runWeatherRefresh();
+    if (Device.isDevice) {
+      try {
+        await triggerRefreshForTesting();
+        return;
+      } catch {
+        // No background scheduler available; run the steps directly below.
+      }
     }
-    // The system runs the task shortly after the trigger; read the result once it has had time.
-    setTimeout(() => {
-      readLastRefresh()
-        .then(setLastRefresh)
-        .catch(() => {});
-    }, 4000);
+    await runWeatherRefresh('direct');
+    setLastRefresh(await readLastRefresh());
   }, []);
 
   return {

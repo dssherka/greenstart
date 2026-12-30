@@ -164,7 +164,9 @@ function describeRefresh(last: LastRefresh | null) {
     hour: 'numeric',
     minute: '2-digit',
   });
-  return `Background refresh: ${last.outcome} ${when}${last.outcome === 'updated' ? ` · ${last.scheduled} scheduled` : ''}`;
+  const scheduled = last.outcome === 'updated' ? ` · ${last.scheduled} scheduled` : '';
+  const how = last.via === 'direct' ? ' (run directly)' : last.via === 'system' ? ' (by the phone)' : '';
+  return `Background refresh: ${last.outcome} ${when}${scheduled}${how}`;
 }
 
 /** Opt-in for weather notifications, shown next to the alerts it delivers. */
