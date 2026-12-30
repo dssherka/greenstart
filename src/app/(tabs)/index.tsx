@@ -87,9 +87,11 @@ export default function HomeScreen() {
         <NotifyCard
           status={notify.status}
           scheduledCount={notify.scheduledCount}
+          lastRefresh={notify.lastRefresh}
           onTurnOn={notify.turnOn}
           onTurnOff={notify.turnOff}
           onSendTest={notify.sendTest}
+          onRunRefresh={notify.runRefreshNow}
         />
       )}
 

@@ -38,6 +38,7 @@ GreenStart works like a fitness app's workout plan: it asks a few questions, the
 | My Garden: add plants, log health (Thriving / Okay / Struggling + note), see history; confirmation after every save | ✅ Built, saved on the device |
 | Live local forecast plus frost, heat and rain alerts that name your own plants | ✅ Built ([Open-Meteo](https://open-meteo.com), free, no key) |
 | Weather alerts as phone notifications (opt-in), delivered even when the app is closed | ✅ Built (scheduled on the phone; iOS and Android) |
+| Background refresh: new forecast and rescheduled alerts every few hours without opening the app | ✅ Built (`expo-background-task`; the phone decides exact timing) |
 
 ## Design process
 
@@ -73,6 +74,7 @@ Findings that shaped the app:
 - TypeScript
 - [Ionicons](https://ionic.io/ionicons) via `@expo/vector-icons`
 - `expo-notifications` for scheduled weather-alert notifications
+- `expo-background-task` + `expo-task-manager` for refreshing the forecast in the background
 - [Async Storage](https://react-native-async-storage.github.io/async-storage/) for saving the profile on the device
 - `expo-haptics` for a success vibration when setup finishes
 
@@ -119,6 +121,8 @@ src/
 ├── components/           # Shared UI (Screen, Card, OptionList, PlantRow, buttons)
 ├── constants/theme.ts    # Colors, spacing, radius
 ├── data/                 # Plants, care guides, diagnosis and weather-alert rules (sample), profile and garden types
+├── services/             # Weather API calls and notification scheduling (shared by app and background task)
+├── tasks/                # Background weather refresh
 └── state/                # Saved profile, garden, onboarding answers, and the weather hook
 docs/                     # Design process write-up and screenshots
 ```
@@ -131,7 +135,7 @@ docs/                     # Design process write-up and screenshots
 4. ~~**Guided diagnosis** of about 10 common problems, with severity and treatment plans.~~ ✅ Done
 5. ~~**Weather:** live local forecast plus frost and heat alerts.~~ ✅ Done
 6. ~~**Notifications** for weather alerts, so warnings arrive even when the app is closed.~~ ✅ Done (rescheduled each time the app loads a forecast)
-7. **Background refresh:** update the forecast and notifications without opening the app (needs a development build to test).
+7. ~~**Background refresh:** update the forecast and notifications without opening the app.~~ ✅ Done (every 6+ hours, when the phone allows)
 8. **Later:** community Q&A, progress journal, learning paths for intermediate gardeners.
 
 ## Privacy

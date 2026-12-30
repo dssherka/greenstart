@@ -2,8 +2,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, use, useEffect, useState, type ReactNode } from 'react';
 
 import { isCompleteProfile, type Profile } from '@/data/profile';
+import { STORAGE_KEYS } from '@/data/storage-keys';
 
-const STORAGE_KEY = 'greenstart.profile.v1';
+const STORAGE_KEY = STORAGE_KEYS.profile;
 
 type ProfileContextValue = {
   /** The saved onboarding answers, or null before onboarding is finished. */

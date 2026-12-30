@@ -3,6 +3,9 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+// Defines the background weather refresh at startup, so the OS can run it while the app is closed.
+import '@/tasks/weather-refresh';
+
 import { Brand } from '@/constants/theme';
 import { GardenProvider, useGarden } from '@/state/garden';
 import { ProfileProvider, useProfile } from '@/state/profile';

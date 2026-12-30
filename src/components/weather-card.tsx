@@ -6,6 +6,7 @@ import { Card } from '@/components/screen';
 import { Brand, Radius, Spacing } from '@/constants/theme';
 import { dayName, weatherInfo, type AlertKind, type WeatherAlert } from '@/data/weather';
 import type { NotifyStatus } from '@/state/notifications';
+import type { LastRefresh } from '@/tasks/weather-refresh';
 import type { WeatherState } from '@/state/use-weather';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -36,7 +37,9 @@ export function WeatherCard({ state, onRetry, onChangeLocation }: WeatherCardPro
       <Card>
         <View style={styles.row}>
           <Ionicons name="location-outline" size={24} color={Brand.warning} />
-          <Text style={styles.message}>We couldn&apos;t find your location, so there&apos;s no forecast yet.</Text>
+          <Text style={styles.message}>
+            We couldn&apos;t find your location, so there&apos;s no forecast yet.
+          </Text>
         </View>
         <Pressable role="button" onPress={onChangeLocation} hitSlop={8}>
           <Text style={styles.link}>Update your location</Text>
@@ -146,13 +149,34 @@ export function WeatherAlerts({ alerts }: { alerts: WeatherAlert[] }) {
 type NotifyCardProps = {
   status: NotifyStatus;
   scheduledCount: number;
+  lastRefresh: LastRefresh | null;
   onTurnOn: () => void;
   onTurnOff: () => void;
   onSendTest: () => void;
+  onRunRefresh: () => void;
 };
 
+function describeRefresh(last: LastRefresh | null) {
+  if (!last) return 'Background refresh: not run yet';
+  const when = new Date(last.at).toLocaleString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+  return `Background refresh: ${last.outcome} ${when}${last.outcome === 'updated' ? ` · ${last.scheduled} scheduled` : ''}`;
+}
+
 /** Opt-in for weather notifications, shown next to the alerts it delivers. */
-export function NotifyCard({ status, scheduledCount, onTurnOn, onTurnOff, onSendTest }: NotifyCardProps) {
+export function NotifyCard({
+  status,
+  scheduledCount,
+  lastRefresh,
+  onTurnOn,
+  onTurnOff,
+  onSendTest,
+  onRunRefresh,
+}: NotifyCardProps) {
   if (status === 'unsupported' || status === 'loading') return null;
 
   if (status === 'off') {
@@ -167,7 +191,10 @@ export function NotifyCard({ status, scheduledCount, onTurnOn, onTurnOff, onSend
             </Text>
           </View>
         </View>
-        <Pressable role="button" onPress={onTurnOn} style={({ pressed }) => [styles.notifyButton, pressed && styles.pressed]}>
+        <Pressable
+          role="button"
+          onPress={onTurnOn}
+          style={({ pressed }) => [styles.notifyButton, pressed && styles.pressed]}>
           <Text style={styles.notifyButtonText}>Turn on notifications</Text>
         </Pressable>
       </View>
@@ -196,20 +223,31 @@ export function NotifyCard({ status, scheduledCount, onTurnOn, onTurnOff, onSend
   }
 
   return (
-    <View style={styles.notifyOn}>
-      <Ionicons name="notifications" size={20} color={Brand.primaryDark} />
-      <Text style={[styles.notifyOnText, styles.flex]}>
-        Weather notifications on
-        {scheduledCount > 0 ? ` · ${scheduledCount} scheduled` : ' · none needed right now'}
-      </Text>
-      {__DEV__ ? (
-        <Pressable role="button" hitSlop={8} onPress={onSendTest}>
-          <Text style={styles.linkSmall}>Test</Text>
+    <View style={styles.notifyOnBlock}>
+      <View style={styles.notifyOn}>
+        <Ionicons name="notifications" size={20} color={Brand.primaryDark} />
+        <Text style={[styles.notifyOnText, styles.flex]}>
+          Weather notifications on
+          {scheduledCount > 0 ? ` · ${scheduledCount} scheduled` : ' · none needed right now'}
+        </Text>
+        {__DEV__ ? (
+          <Pressable role="button" hitSlop={8} onPress={onSendTest}>
+            <Text style={styles.linkSmall}>Test</Text>
+          </Pressable>
+        ) : null}
+        <Pressable role="button" hitSlop={8} onPress={onTurnOff}>
+          <Text style={styles.linkSmall}>Turn off</Text>
         </Pressable>
+      </View>
+      {/* Development only: shows when the background refresh last ran, and runs it on demand. */}
+      {__DEV__ ? (
+        <View style={styles.notifyOn}>
+          <Text style={[styles.devText, styles.flex]}>{describeRefresh(lastRefresh)}</Text>
+          <Pressable role="button" hitSlop={8} onPress={onRunRefresh}>
+            <Text style={styles.linkSmall}>Run now</Text>
+          </Pressable>
+        </View>
       ) : null}
-      <Pressable role="button" hitSlop={8} onPress={onTurnOff}>
-        <Text style={styles.linkSmall}>Turn off</Text>
-      </Pressable>
     </View>
   );
 }
@@ -318,6 +356,13 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: Brand.textSecondary,
     textDecorationLine: 'underline',
+  },
+  notifyOnBlock: {
+    gap: Spacing.two,
+  },
+  devText: {
+    fontSize: 12,
+    color: Brand.textSecondary,
   },
   notifyOn: {
     flexDirection: 'row',

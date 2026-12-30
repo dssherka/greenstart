@@ -2,8 +2,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, use, useEffect, useRef, useState, type ReactNode } from 'react';
 
 import { parseGarden, type GardenPlant, type Health } from '@/data/garden';
+import { STORAGE_KEYS } from '@/data/storage-keys';
 
-const STORAGE_KEY = 'greenstart.garden.v1';
+const STORAGE_KEY = STORAGE_KEYS.garden;
 
 type GardenContextValue = {
   garden: GardenPlant[];
