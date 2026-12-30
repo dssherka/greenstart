@@ -1,56 +1,117 @@
-# Welcome to your Expo app 👋
+# 🌱 GreenStart
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+**A beginner-friendly gardening app for iOS and Android.** GreenStart gives new gardeners a personalized place to start: plants that suit their climate and space, step-by-step care guides, and a guided tool for working out what's wrong with a sick plant.
 
-## Get started
+GreenStart started as a human-computer interaction (HCI) design project (CS 5340, Northeastern University). It went through user interviews, personas, paper prototyping, usability testing and heuristic evaluation in Figma. This repository turns that tested design into a working app.
 
-1. Install dependencies
+> **Status:** early development. The app shell and 4 main tabs are built. Plant data, weather and diagnosis are placeholders. See the [roadmap](#roadmap).
 
-   ```bash
-   npm install
-   ```
+<p align="center">
+  <img src="docs/screenshots/home.png" width="220" alt="Home screen" />
+  <img src="docs/screenshots/search.png" width="220" alt="Search screen" />
+  <img src="docs/screenshots/diagnose.png" width="220" alt="Diagnose screen" />
+</p>
 
-2. Start the app
+## The problem
 
-   ```bash
-   npx expo start
-   ```
+Many people want to start gardening but give up before planting anything. Online information is scattered, contradicts itself, and is often written for experienced growers. Beginners don't know which plants suit their climate, how to care for them, or what to do when something goes wrong.
 
-In the output, you'll find options to open the app in a
+GreenStart works like a fitness app's workout plan: it asks a few questions, then gives a clear, personalized plan broken into small steps.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## Features
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+| Feature | Status |
+|---|---|
+| Tab navigation: Home, Search, Diagnose, Garden | ✅ Built |
+| Plant search with difficulty, sunlight and harvest time | ✅ Built (sample data) |
+| Home dashboard: weather, quick actions, today's tasks | 🟡 Layout built, placeholder data |
+| Onboarding: location → sunlight → garden size → experience | ⏳ Planned |
+| Plant pages with Grow / Maintain / Status tabs | ⏳ Planned |
+| Guided diagnosis → severity rating → treatment plan | ⏳ Planned |
+| My Garden with plant status logging | ⏳ Planned |
+| Weather alerts (frost, heat) | ⏳ Planned |
 
-## Get a fresh project
+## Design process
 
-When you're ready, run:
+The design is based on research and testing, not guesswork. Full details are in [docs/design-process.md](docs/design-process.md).
+
+1. **User interviews** with gardeners at different skill levels.
+2. **Personas:** a tech-savvy new homeowner, a teacher who needs quick answers, and a retiree who isn't comfortable with technology.
+3. **Paper prototype testing** of 3 core tasks: onboarding, diagnosis and plant lookup.
+4. **Redesign in Figma** to fix the issues testing found.
+5. **Heuristic evaluation** against Nielsen's 10 usability heuristics, followed by a final redesign.
+
+Findings that shaped the app:
+
+- Every step of onboarding needs a back button. Testers felt locked into a one-way flow.
+- Every completed action needs clear confirmation. Testers weren't sure whether a task had finished.
+- Empty states should show what to do next (a "+" to add something), not a message that's easy to misread.
+- Body text stays at 16pt or larger, with simple flows, for older and less tech-comfortable users.
+
+## Tech stack
+
+- [Expo](https://expo.dev) (SDK 58) and [React Native](https://reactnative.dev): one codebase for iOS, Android and web
+- [Expo Router](https://docs.expo.dev/router/introduction/): file-based navigation
+- TypeScript
+- [Ionicons](https://ionic.io/ionicons) via `@expo/vector-icons`
+
+## Getting started
+
+You need [Node.js](https://nodejs.org) 20 or newer.
 
 ```bash
-npm run reset-project
+git clone <this-repo-url>
+cd greenstart
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Then do one of the following:
 
-### Other setup steps
+- Press **w** to open it in your browser.
+- Scan the QR code with the [Expo Go](https://expo.dev/go) app on your iPhone or Android phone.
+- Press **i** or **a** to open the iOS Simulator or Android Emulator (needs Xcode or Android Studio).
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+To check the code:
 
-## Learn more
+```bash
+npx tsc --noEmit   # type check
+npm run lint       # lint
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+## Project structure
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```
+src/
+├── app/                  # Screens (Expo Router: each file is a route)
+│   ├── _layout.tsx       # Root stack
+│   └── (tabs)/           # Bottom tab navigator
+│       ├── _layout.tsx   # Tab bar config
+│       ├── index.tsx     # Home
+│       ├── search.tsx    # Search
+│       ├── diagnose.tsx  # Diagnose
+│       └── garden.tsx    # Garden
+├── components/           # Shared UI (Screen, Card, SectionLabel)
+├── constants/theme.ts    # Colors, spacing, radius
+└── data/plants.ts        # Sample plant data (placeholder)
+docs/                     # Design process write-up and screenshots
+```
 
-## Join the community
+## Roadmap
 
-Join our community of developers creating universal apps.
+1. **Onboarding flow** that saves the user's profile, with a back button and progress bar on every step.
+2. **Plant database** of about 30 beginner plants, with Grow / Maintain / Status pages.
+3. **My Garden:** add plants, log their status, and show a confirmation after each action.
+4. **Guided diagnosis** of about 10 common problems, with severity and treatment plans.
+5. **Weather:** live local forecast plus frost and heat alerts.
+6. **Later:** community Q&A, progress journal, learning paths for intermediate gardeners.
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## Credits
+
+Built by **Daoud Sherkawi**.
+
+The original research, personas and Figma prototypes were made for CS 5340 (Human-Computer Interaction) at Northeastern University with teammates **Rohan Hasabe** and **Shantanu Dharmadhikari**.
+
+## License
+
+[MIT](LICENSE)

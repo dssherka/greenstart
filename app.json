@@ -1,18 +1,18 @@
 {
   "expo": {
-    "name": "greenthumb",
-    "slug": "greenthumb",
+    "name": "GreenStart",
+    "slug": "greenstart",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "greenthumb",
-    "userInterfaceStyle": "automatic",
+    "scheme": "greenstart",
+    "userInterfaceStyle": "light",
     "ios": {
       "icon": "./assets/expo.icon"
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#E3F4E1",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -28,7 +28,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
+          "backgroundColor": "#5DBB63",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
