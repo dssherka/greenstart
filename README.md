@@ -4,7 +4,7 @@
 
 GreenStart started as a human-computer interaction (HCI) design project (CS 5340, Northeastern University). It went through user interviews, personas, paper prototyping, usability testing and heuristic evaluation in Figma. This repository turns that tested design into a working app.
 
-> **Status:** early development. Onboarding, plant search, care guides, My Garden and guided diagnosis work. Live weather is still a placeholder. See the [roadmap](#roadmap).
+> **Status:** early development. All five roadmap features work: onboarding, plant care guides, My Garden, guided diagnosis and live weather alerts. Plant and diagnosis content still needs expert review. See the [roadmap](#roadmap).
 
 <p align="center">
   <img src="docs/screenshots/onboarding-sunlight.png" width="200" alt="Onboarding: sunlight question" />
@@ -32,11 +32,11 @@ GreenStart works like a fitness app's workout plan: it asks a few questions, the
 | Onboarding: location → sunlight → space (indoors to big backyard) → experience, saved on the device | ✅ Built |
 | Personalized plant picks based on light, space and experience | ✅ Built (sample data) |
 | "Will it grow here?" check on every plant in Search, with plain reasons when it won't | ✅ Built |
-| Home dashboard: quick actions, picks, and today's tasks from your garden | 🟡 Built; weather is a placeholder |
+| Home dashboard: live weather, quick actions, picks, and today's tasks from your garden | ✅ Built |
 | Plant pages with Grow / Maintain / Status tabs: every step explains *why* | ✅ Built (14 plants, guides not yet expert-reviewed) |
 | Guided diagnosis: pick a plant → tick symptoms → likely cause with confidence, severity meter and treatment plan | ✅ Built (10 conditions, rule-based, not yet expert-reviewed) |
 | My Garden: add plants, log health (Thriving / Okay / Struggling + note), see history; confirmation after every save | ✅ Built, saved on the device |
-| Weather alerts (frost, heat) | ⏳ Planned |
+| Live local forecast plus frost, heat and rain alerts that name your own plants | ✅ Built ([Open-Meteo](https://open-meteo.com), free, no key) |
 
 ## Design process
 
@@ -62,6 +62,7 @@ Findings that shaped the app:
 - Every save ends on a confirmation screen with a checkmark and a success vibration, and removing a plant asks first.
 - Diagnosis is a guided symptom checklist, not camera AI: the final design chose guided selection, and an interviewee distrusted AI apps that misdiagnose. Results show a confidence level, the severity meter testers liked, and "also possible" causes; low-confidence results suggest changing answers or asking a garden center or extension office.
 - The checklist meets usability goal 1: downy mildew, powdery mildew and bacterial wilt on cucumbers all come back at high confidence.
+- Weather alerts were an interviewee's top request ("rather than just waking up one day and it's 100 degrees outside"). Home warns about frost, heat and rain in the next few days and names the plants affected, e.g. "Frost possible tonight: cover your Basil." Rain alerts say to skip watering, another guard against overwatering.
 
 ## Tech stack
 
@@ -114,8 +115,8 @@ src/
 │       └── garden.tsx    # Garden
 ├── components/           # Shared UI (Screen, Card, OptionList, PlantRow, buttons)
 ├── constants/theme.ts    # Colors, spacing, radius
-├── data/                 # Plants, care guides and diagnosis rules (sample), profile and garden types
-└── state/                # Saved profile, garden and onboarding answers (React context)
+├── data/                 # Plants, care guides, diagnosis and weather-alert rules (sample), profile and garden types
+└── state/                # Saved profile, garden, onboarding answers, and the weather hook
 docs/                     # Design process write-up and screenshots
 ```
 
@@ -125,8 +126,13 @@ docs/                     # Design process write-up and screenshots
 2. **Plant database:** ~~Grow / Maintain / Status pages~~ ✅ done for 14 plants. Next: grow to about 30 plants and have a gardening expert review the guides.
 3. ~~**My Garden:** add plants, log their status, and show a confirmation after each action.~~ ✅ Done
 4. ~~**Guided diagnosis** of about 10 common problems, with severity and treatment plans.~~ ✅ Done
-5. **Weather:** live local forecast plus frost and heat alerts.
-6. **Later:** community Q&A, progress journal, learning paths for intermediate gardeners.
+5. ~~**Weather:** live local forecast plus frost and heat alerts.~~ ✅ Done
+6. **Push notifications** for weather alerts, so warnings arrive even when the app is closed.
+7. **Later:** community Q&A, progress journal, learning paths for intermediate gardeners.
+
+## Privacy
+
+Everything you enter (answers, garden, status logs) stays on your device. To show the weather, the app sends the location you typed during setup to [Open-Meteo](https://open-meteo.com) to look up coordinates and the forecast. Nothing else leaves the device.
 
 ## Credits
 

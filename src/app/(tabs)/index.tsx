@@ -4,13 +4,16 @@ import type { ComponentProps } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { PlantRow } from '@/components/plant-row';
+import { WeatherAlerts, WeatherCard } from '@/components/weather-card';
 import { Card, Screen, SectionLabel } from '@/components/screen';
 import { Brand, Radius, Spacing } from '@/constants/theme';
 import { daysSinceLastLog, type GardenPlant } from '@/data/garden';
 import { SAMPLE_PLANTS } from '@/data/plants';
 import { recommendPlants } from '@/data/recommend';
+import { buildAlerts } from '@/data/weather';
 import { useGarden } from '@/state/garden';
 import { useProfile } from '@/state/profile';
+import { useWeather } from '@/state/use-weather';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 type Task = { key: string; icon: IconName; label: string; href: Href };
@@ -64,19 +67,17 @@ export default function HomeScreen() {
         .slice(0, 3)
     : [];
   const tasks = buildTasks(garden);
+  const { state: weather, retry } = useWeather(profile?.location);
+  const gardenPlants = SAMPLE_PLANTS.filter((p) => garden.some((e) => e.plantId === p.id));
+  const alerts =
+    weather.status === 'ready'
+      ? buildAlerts(weather.forecast.days, weather.forecast.unit, gardenPlants, profile?.gardenSize === 'indoor')
+      : [];
 
   return (
     <Screen title="GreenStart" subtitle={greeting(new Date().getHours())}>
-      {/* Weather: placeholder until the weather API is connected. */}
-      <Card>
-        <View style={styles.row}>
-          <Ionicons name="sunny-outline" size={28} color={Brand.warning} />
-          <View>
-            <Text style={styles.weatherTemp}>72°F, Sunny</Text>
-            <Text style={styles.muted}>{profile?.location ?? 'Your garden'}</Text>
-          </View>
-        </View>
-      </Card>
+      <WeatherCard state={weather} onRetry={retry} onChangeLocation={editProfile} />
+      <WeatherAlerts alerts={alerts} />
 
       <SectionLabel>Quick Actions</SectionLabel>
       <View style={styles.actions}>
@@ -138,15 +139,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Spacing.three,
     paddingVertical: Spacing.one,
-  },
-  weatherTemp: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: Brand.text,
-  },
-  muted: {
-    fontSize: 15,
-    color: Brand.textSecondary,
   },
   taskText: {
     flex: 1,
