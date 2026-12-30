@@ -1,4 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 
@@ -53,7 +54,12 @@ export default function SearchScreen() {
           ) : null}
           <Card>
             {results.map(({ plant, fit }) => (
-              <PlantRow key={plant.id} plant={plant} fit={fit} />
+              <PlantRow
+                key={plant.id}
+                plant={plant}
+                fit={fit}
+                onPress={() => router.push({ pathname: '/plant/[id]', params: { id: plant.id } })}
+              />
             ))}
           </Card>
         </>

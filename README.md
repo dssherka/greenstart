@@ -4,13 +4,14 @@
 
 GreenStart started as a human-computer interaction (HCI) design project (CS 5340, Northeastern University). It went through user interviews, personas, paper prototyping, usability testing and heuristic evaluation in Figma. This repository turns that tested design into a working app.
 
-> **Status:** early development. Onboarding and the 4 main tabs work. Plant data, weather and diagnosis are still placeholders. See the [roadmap](#roadmap).
+> **Status:** early development. Onboarding, plant search and plant care guides work. Weather, diagnosis and My Garden are still placeholders. See the [roadmap](#roadmap).
 
 <p align="center">
   <img src="docs/screenshots/onboarding-sunlight.png" width="200" alt="Onboarding: sunlight question" />
   <img src="docs/screenshots/onboarding-done.png" width="200" alt="Onboarding complete with plant picks" />
   <img src="docs/screenshots/home.png" width="200" alt="Home screen" />
-  <img src="docs/screenshots/search.png" width="200" alt="Search screen" />
+  <img src="docs/screenshots/search.png" width="200" alt="Search screen with fit check" />
+  <img src="docs/screenshots/plant-maintain.png" width="200" alt="Plant page: Maintain tab" />
 </p>
 
 ## The problem
@@ -29,7 +30,7 @@ GreenStart works like a fitness app's workout plan: it asks a few questions, the
 | Personalized plant picks based on light, space and experience | ✅ Built (sample data) |
 | "Will it grow here?" check on every plant in Search, with plain reasons when it won't | ✅ Built |
 | Home dashboard: weather, quick actions, picks, today's tasks | 🟡 Built; weather and tasks are placeholders |
-| Plant pages with Grow / Maintain / Status tabs | ⏳ Planned |
+| Plant pages with Grow / Maintain / Status tabs: every step explains *why* | ✅ Built (14 plants, guides not yet expert-reviewed) |
 | Guided diagnosis → severity rating → treatment plan | ⏳ Planned |
 | My Garden with plant status logging | ⏳ Planned |
 | Weather alerts (frost, heat) | ⏳ Planned |
@@ -52,6 +53,8 @@ Findings that shaped the app:
 - Body text stays at 16pt or larger, with simple flows, for older and less tech-comfortable users.
 - Both interviewees grow indoors (or would, without a yard), so onboarding offers an **Indoors** option.
 - Interviewees wanted to know whether a plant would work *before* spending time and money on it, so Search marks each plant "Fits your garden" or says why not (for example "Needs more sun").
+- Care guides teach *why*, not just what ("Even more important than telling somebody how to do something is teaching them why it works").
+- Watering says to check the soil instead of following a fixed schedule, because overwatering was the most common beginner mistake.
 
 ## Tech stack
 
@@ -93,6 +96,7 @@ src/
 ├── app/                  # Screens (Expo Router: each file is a route)
 │   ├── _layout.tsx       # Root stack: onboarding until set up, then tabs
 │   ├── onboarding/       # Welcome, 4 question steps, and the done screen
+│   ├── plant/[id].tsx    # Plant page: Grow / Maintain / Status tabs
 │   └── (tabs)/           # Bottom tab navigator
 │       ├── _layout.tsx   # Tab bar config
 │       ├── index.tsx     # Home
@@ -101,7 +105,7 @@ src/
 │       └── garden.tsx    # Garden
 ├── components/           # Shared UI (Screen, Card, OptionList, PlantRow, buttons)
 ├── constants/theme.ts    # Colors, spacing, radius
-├── data/                 # Plant data (sample), profile types, recommendation rules
+├── data/                 # Plants and care guides (sample), profile types, fit and recommendation rules
 └── state/                # Saved profile and onboarding answers (React context)
 docs/                     # Design process write-up and screenshots
 ```
@@ -109,7 +113,7 @@ docs/                     # Design process write-up and screenshots
 ## Roadmap
 
 1. ~~**Onboarding flow** that saves the user's profile, with a back button and progress bar on every step.~~ ✅ Done
-2. **Plant database** of about 30 beginner plants, with Grow / Maintain / Status pages.
+2. **Plant database:** ~~Grow / Maintain / Status pages~~ ✅ done for 14 plants. Next: grow to about 30 plants and have a gardening expert review the guides.
 3. **My Garden:** add plants, log their status, and show a confirmation after each action.
 4. **Guided diagnosis** of about 10 common problems, with severity and treatment plans.
 5. **Weather:** live local forecast plus frost and heat alerts.

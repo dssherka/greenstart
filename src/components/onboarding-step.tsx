@@ -1,9 +1,8 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
-import { router } from 'expo-router';
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { BackButton } from '@/components/back-button';
 import { PrimaryButton } from '@/components/primary-button';
 import { Brand, Spacing } from '@/constants/theme';
 
@@ -37,15 +36,7 @@ export function OnboardingStep({
     <SafeAreaView style={styles.safe}>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={styles.top}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Back"
-            hitSlop={12}
-            onPress={() => router.back()}
-            style={styles.back}>
-            <Ionicons name="chevron-back" size={22} color={Brand.primaryDark} />
-            <Text style={styles.backText}>Back</Text>
-          </Pressable>
+          <BackButton fallback="/onboarding" />
 
           <View
             accessibilityRole="progressbar"
@@ -87,16 +78,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
     paddingTop: Spacing.two,
     gap: Spacing.two,
-  },
-  back: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'flex-start',
-    paddingVertical: Spacing.one,
-  },
-  backText: {
-    fontSize: 17,
-    color: Brand.primaryDark,
   },
   progressTrack: {
     height: 6,

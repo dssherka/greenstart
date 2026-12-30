@@ -32,6 +32,7 @@ function RootNavigator() {
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Protected guard={isOnboarded}>
           <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="plant/[id]" />
         </Stack.Protected>
         <Stack.Protected guard={!isOnboarded}>
           <Stack.Screen name="onboarding" />

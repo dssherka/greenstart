@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Link } from 'expo-router';
+import { Link, router } from 'expo-router';
 import type { ComponentProps } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -62,7 +62,11 @@ export default function HomeScreen() {
           <SectionLabel>Picked for your garden</SectionLabel>
           <Card>
             {picks.map((plant) => (
-              <PlantRow key={plant.id} plant={plant} />
+              <PlantRow
+                key={plant.id}
+                plant={plant}
+                onPress={() => router.push({ pathname: '/plant/[id]', params: { id: plant.id } })}
+              />
             ))}
           </Card>
         </>
