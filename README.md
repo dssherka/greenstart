@@ -4,7 +4,7 @@
 
 GreenStart started as a human-computer interaction (HCI) design project (CS 5340, Northeastern University). It went through user interviews, personas, paper prototyping, usability testing and heuristic evaluation in Figma. This repository turns that tested design into a working app.
 
-> **Status:** early development. Onboarding, plant search and plant care guides work. Weather, diagnosis and My Garden are still placeholders. See the [roadmap](#roadmap).
+> **Status:** early development. Onboarding, plant search, care guides and My Garden work. Weather and diagnosis are still placeholders. See the [roadmap](#roadmap).
 
 <p align="center">
   <img src="docs/screenshots/onboarding-sunlight.png" width="200" alt="Onboarding: sunlight question" />
@@ -12,6 +12,8 @@ GreenStart started as a human-computer interaction (HCI) design project (CS 5340
   <img src="docs/screenshots/home.png" width="200" alt="Home screen" />
   <img src="docs/screenshots/search.png" width="200" alt="Search screen with fit check" />
   <img src="docs/screenshots/plant-maintain.png" width="200" alt="Plant page: Maintain tab" />
+  <img src="docs/screenshots/garden.png" width="200" alt="My Garden with plant statuses" />
+  <img src="docs/screenshots/plant-status.png" width="200" alt="Plant status history" />
 </p>
 
 ## The problem
@@ -29,10 +31,10 @@ GreenStart works like a fitness app's workout plan: it asks a few questions, the
 | Onboarding: location → sunlight → space (indoors to big backyard) → experience, saved on the device | ✅ Built |
 | Personalized plant picks based on light, space and experience | ✅ Built (sample data) |
 | "Will it grow here?" check on every plant in Search, with plain reasons when it won't | ✅ Built |
-| Home dashboard: weather, quick actions, picks, today's tasks | 🟡 Built; weather and tasks are placeholders |
+| Home dashboard: quick actions, picks, and today's tasks from your garden | 🟡 Built; weather is a placeholder |
 | Plant pages with Grow / Maintain / Status tabs: every step explains *why* | ✅ Built (14 plants, guides not yet expert-reviewed) |
 | Guided diagnosis → severity rating → treatment plan | ⏳ Planned |
-| My Garden with plant status logging | ⏳ Planned |
+| My Garden: add plants, log health (Thriving / Okay / Struggling + note), see history; confirmation after every save | ✅ Built, saved on the device |
 | Weather alerts (frost, heat) | ⏳ Planned |
 
 ## Design process
@@ -54,7 +56,9 @@ Findings that shaped the app:
 - Both interviewees grow indoors (or would, without a yard), so onboarding offers an **Indoors** option.
 - Interviewees wanted to know whether a plant would work *before* spending time and money on it, so Search marks each plant "Fits your garden" or says why not (for example "Needs more sun").
 - Care guides teach *why*, not just what ("Even more important than telling somebody how to do something is teaching them why it works").
-- Watering says to check the soil instead of following a fixed schedule, because overwatering was the most common beginner mistake.
+- Watering says to check the soil instead of following a fixed schedule, because overwatering was the most common beginner mistake. Home's daily tasks say "Check the soil for your Lettuce", not "Water lettuce".
+- The heuristic evaluation rated a missing Garden screen a **major** issue (users added plants but couldn't see the result), so My Garden lists every plant with its latest status.
+- Every save ends on a confirmation screen with a checkmark and a success vibration, and removing a plant asks first.
 
 ## Tech stack
 
@@ -96,7 +100,8 @@ src/
 ├── app/                  # Screens (Expo Router: each file is a route)
 │   ├── _layout.tsx       # Root stack: onboarding until set up, then tabs
 │   ├── onboarding/       # Welcome, 4 question steps, and the done screen
-│   ├── plant/[id].tsx    # Plant page: Grow / Maintain / Status tabs
+│   ├── plant/[id]/       # Plant page (Grow / Maintain / Status) and the log-status screen
+│   ├── confirm.tsx       # Shared "done" screen with checkmark
 │   └── (tabs)/           # Bottom tab navigator
 │       ├── _layout.tsx   # Tab bar config
 │       ├── index.tsx     # Home
@@ -106,7 +111,7 @@ src/
 ├── components/           # Shared UI (Screen, Card, OptionList, PlantRow, buttons)
 ├── constants/theme.ts    # Colors, spacing, radius
 ├── data/                 # Plants and care guides (sample), profile types, fit and recommendation rules
-└── state/                # Saved profile and onboarding answers (React context)
+└── state/                # Saved profile, garden and onboarding answers (React context)
 docs/                     # Design process write-up and screenshots
 ```
 
@@ -114,7 +119,7 @@ docs/                     # Design process write-up and screenshots
 
 1. ~~**Onboarding flow** that saves the user's profile, with a back button and progress bar on every step.~~ ✅ Done
 2. **Plant database:** ~~Grow / Maintain / Status pages~~ ✅ done for 14 plants. Next: grow to about 30 plants and have a gardening expert review the guides.
-3. **My Garden:** add plants, log their status, and show a confirmation after each action.
+3. ~~**My Garden:** add plants, log their status, and show a confirmation after each action.~~ ✅ Done
 4. **Guided diagnosis** of about 10 common problems, with severity and treatment plans.
 5. **Weather:** live local forecast plus frost and heat alerts.
 6. **Later:** community Q&A, progress journal, learning paths for intermediate gardeners.

@@ -4,22 +4,27 @@ import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Brand } from '@/constants/theme';
+import { GardenProvider, useGarden } from '@/state/garden';
 import { ProfileProvider, useProfile } from '@/state/profile';
 
-// Keep the splash screen up until the saved profile has been read.
+// Keep the splash screen up until the saved profile and garden have been read.
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   return (
     <ProfileProvider>
-      <StatusBar style="dark" />
-      <RootNavigator />
+      <GardenProvider>
+        <StatusBar style="dark" />
+        <RootNavigator />
+      </GardenProvider>
     </ProfileProvider>
   );
 }
 
 function RootNavigator() {
-  const { profile, isLoaded, isEditing } = useProfile();
+  const { profile, isLoaded: profileLoaded, isEditing } = useProfile();
+  const { isLoaded: gardenLoaded } = useGarden();
+  const isLoaded = profileLoaded && gardenLoaded;
   const isOnboarded = profile !== null && !isEditing;
 
   useEffect(() => {
@@ -28,11 +33,13 @@ function RootNavigator() {
 
   return (
     <>
-      {/* First launch (or "Change garden setup") shows onboarding; otherwise the main tabs. */}
+      {/* First launch (or "Change garden setup") shows onboarding; otherwise the main app. */}
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Protected guard={isOnboarded}>
           <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="plant/[id]" />
+          <Stack.Screen name="plant/[id]/index" />
+          <Stack.Screen name="plant/[id]/log" />
+          <Stack.Screen name="confirm" options={{ gestureEnabled: false }} />
         </Stack.Protected>
         <Stack.Protected guard={!isOnboarded}>
           <Stack.Screen name="onboarding" />

@@ -1,22 +1,52 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Link, router } from 'expo-router';
+import { Link, router, type Href } from 'expo-router';
 import type { ComponentProps } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { PlantRow } from '@/components/plant-row';
 import { Card, Screen, SectionLabel } from '@/components/screen';
 import { Brand, Radius, Spacing } from '@/constants/theme';
+import { daysSinceLastLog, type GardenPlant } from '@/data/garden';
+import { SAMPLE_PLANTS } from '@/data/plants';
 import { recommendPlants } from '@/data/recommend';
+import { useGarden } from '@/state/garden';
 import { useProfile } from '@/state/profile';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
+type Task = { key: string; icon: IconName; label: string; href: Href };
 
-// Placeholder tasks until the garden and schedule are real.
-const TODAYS_TASKS: { icon: IconName; label: string }[] = [
-  { icon: 'water-outline', label: 'Water tomatoes' },
-  { icon: 'eye-outline', label: 'Check cucumber seedlings' },
-  { icon: 'cut-outline', label: 'Prune basil' },
-];
+const MAX_TASKS = 5;
+
+/**
+ * Today's tasks come from the user's garden. Watering tasks say "check the soil" rather than
+ * "water", because an interviewee's biggest beginner mistake was watering on a schedule.
+ */
+function buildTasks(garden: GardenPlant[]): Task[] {
+  if (garden.length === 0) {
+    return [{ key: 'add-first', icon: 'add-circle-outline', label: 'Add your first plant to My Garden', href: '/search' }];
+  }
+  const tasks: Task[] = [];
+  for (const entry of garden) {
+    const plant = SAMPLE_PLANTS.find((p) => p.id === entry.plantId);
+    if (!plant) continue;
+    tasks.push({
+      key: `soil-${plant.id}`,
+      icon: 'water-outline',
+      label: `Check the soil for your ${plant.name}`,
+      href: { pathname: '/plant/[id]', params: { id: plant.id } },
+    });
+    // Ask for a status at most once a week, and right away for plants never logged.
+    if (entry.logs.length === 0 || daysSinceLastLog(entry) >= 7) {
+      tasks.push({
+        key: `log-${plant.id}`,
+        icon: 'pulse-outline',
+        label: `Log how your ${plant.name} is doing`,
+        href: { pathname: '/plant/[id]/log', params: { id: plant.id } },
+      });
+    }
+  }
+  return tasks.slice(0, MAX_TASKS);
+}
 
 function greeting(hour: number) {
   if (hour < 12) return 'Good morning! ☀️';
@@ -26,7 +56,14 @@ function greeting(hour: number) {
 
 export default function HomeScreen() {
   const { profile, editProfile } = useProfile();
-  const picks = profile ? recommendPlants(profile).slice(0, 3) : [];
+  const { garden } = useGarden();
+  // Suggest plants the user isn't already growing.
+  const picks = profile
+    ? recommendPlants(profile)
+        .filter((plant) => !garden.some((entry) => entry.plantId === plant.id))
+        .slice(0, 3)
+    : [];
+  const tasks = buildTasks(garden);
 
   return (
     <Screen title="GreenStart" subtitle={greeting(new Date().getHours())}>
@@ -74,15 +111,20 @@ export default function HomeScreen() {
 
       <SectionLabel>{"Today's Tasks"}</SectionLabel>
       <Card>
-        {TODAYS_TASKS.map((task) => (
-          <View key={task.label} style={styles.row}>
+        {tasks.map((task) => (
+          <Pressable
+            key={task.key}
+            role="button"
+            onPress={() => router.push(task.href)}
+            style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
             <Ionicons name={task.icon} size={22} color={Brand.primary} />
-            <Text style={styles.body}>{task.label}</Text>
-          </View>
+            <Text style={styles.taskText}>{task.label}</Text>
+            <Ionicons name="chevron-forward" size={18} color={Brand.textSecondary} />
+          </Pressable>
         ))}
       </Card>
 
-      <Pressable accessibilityRole="button" onPress={editProfile} hitSlop={8} style={styles.editLink}>
+      <Pressable role="button" onPress={editProfile} hitSlop={8} style={styles.editLink}>
         <Ionicons name="options-outline" size={18} color={Brand.primaryDark} />
         <Text style={styles.editText}>Change garden setup</Text>
       </Pressable>
@@ -106,9 +148,13 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: Brand.textSecondary,
   },
-  body: {
+  taskText: {
+    flex: 1,
     fontSize: 17,
     color: Brand.text,
+  },
+  pressed: {
+    opacity: 0.6,
   },
   actions: {
     flexDirection: 'row',

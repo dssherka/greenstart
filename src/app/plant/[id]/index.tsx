@@ -1,16 +1,19 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BackButton } from '@/components/back-button';
 import { CareRow } from '@/components/care-row';
+import { PrimaryButton } from '@/components/primary-button';
 import { Card } from '@/components/screen';
 import { Brand, Radius, Spacing } from '@/constants/theme';
 import { INDOOR_NOTE, PLANT_CARE, type PlantCare } from '@/data/care';
+import { addedPhrase, formatTimestamp, healthOption, type GardenPlant } from '@/data/garden';
 import { SAMPLE_PLANTS, type Difficulty, type Plant } from '@/data/plants';
 import { checkFit } from '@/data/recommend';
+import { useGarden } from '@/state/garden';
 import { useProfile } from '@/state/profile';
 
 // Grow / Maintain / Status: the three categories from the HCI design (usability goal 3).
@@ -26,7 +29,9 @@ const DIFFICULTY_LABEL: Record<Difficulty, string> = {
 export default function PlantScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { profile } = useProfile();
+  const { getEntry, addPlant, removePlant } = useGarden();
   const [tab, setTab] = useState<Tab>('Grow');
+  const [confirmingRemove, setConfirmingRemove] = useState(false);
 
   const plant = SAMPLE_PLANTS.find((p) => p.id === id);
   const care = plant ? PLANT_CARE[plant.id] : undefined;
@@ -44,6 +49,28 @@ export default function PlantScreen() {
 
   const fit = profile ? checkFit(profile, plant) : undefined;
   const growsIndoors = profile?.gardenSize === 'indoor' && plant.indoor;
+  const entry = getEntry(plant.id);
+  const openLog = () => router.push({ pathname: '/plant/[id]/log', params: { id: plant.id } });
+
+  async function add() {
+    if (!plant) return;
+    await addPlant(plant.id);
+    router.push({
+      pathname: '/confirm',
+      params: {
+        title: 'Added to your garden!',
+        message: `${plant.name} is now in My Garden. Log how it's doing from the Status tab.`,
+        emoji: plant.emoji,
+        gardenLink: '1',
+      },
+    });
+  }
+
+  async function remove() {
+    if (!plant) return;
+    await removePlant(plant.id);
+    setConfirmingRemove(false);
+  }
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
@@ -73,6 +100,37 @@ export default function PlantScreen() {
           ) : null}
         </View>
 
+        {entry ? (
+          <View style={styles.inGarden}>
+            <View style={styles.inGardenRow}>
+              <Ionicons name="leaf" size={18} color={Brand.primaryDark} />
+              <Text style={styles.inGardenText}>In your garden · {addedPhrase(entry.addedAt)}</Text>
+            </View>
+            {/* Removing deletes the status history too, so ask first (error prevention). */}
+            {confirmingRemove ? (
+              <View style={styles.removeConfirm}>
+                <Text style={styles.removeQuestion}>
+                  Remove {plant.name} and its status history from your garden?
+                </Text>
+                <View style={styles.removeButtons}>
+                  <Pressable role="button" onPress={() => setConfirmingRemove(false)} style={styles.cancelButton}>
+                    <Text style={styles.cancelText}>Keep it</Text>
+                  </Pressable>
+                  <Pressable role="button" onPress={remove} style={styles.removeButton}>
+                    <Text style={styles.removeText}>Remove</Text>
+                  </Pressable>
+                </View>
+              </View>
+            ) : (
+              <Pressable role="button" hitSlop={8} onPress={() => setConfirmingRemove(true)}>
+                <Text style={styles.removeLink}>Remove from my garden</Text>
+              </Pressable>
+            )}
+          </View>
+        ) : (
+          <PrimaryButton label="Add to My Garden" onPress={add} />
+        )}
+
         <View role="tablist" style={styles.tabs}>
           {TABS.map((name) => {
             const selected = name === tab;
@@ -94,7 +152,7 @@ export default function PlantScreen() {
         ) : null}
         {care && tab === 'Grow' ? <GrowTab plant={plant} care={care} growsIndoors={growsIndoors} /> : null}
         {care && tab === 'Maintain' ? <MaintainTab care={care} /> : null}
-        {tab === 'Status' ? <StatusTab /> : null}
+        {tab === 'Status' ? <StatusTab plantName={plant.name} entry={entry} onLog={openLog} /> : null}
       </ScrollView>
     </SafeAreaView>
   );
@@ -134,18 +192,56 @@ function MaintainTab({ care }: { care: PlantCare }) {
   );
 }
 
-// Empty state from the usability-tested redesign: a dashed "+" instead of a message testers misread.
-// Logging arrives with My Garden, so for now it says so rather than offering a button that does nothing.
-function StatusTab() {
-  return (
-    <View style={styles.status}>
-      <View style={styles.plusCircle}>
-        <Ionicons name="add" size={36} color={Brand.textSecondary} />
+type StatusTabProps = {
+  plantName: string;
+  entry: GardenPlant | undefined;
+  onLog: () => void;
+};
+
+// Empty state from the usability-tested redesign: testers misread a text-only message, so the
+// space shows a large "+" that doubles as the shortcut to log the plant's status.
+function StatusTab({ plantName, entry, onLog }: StatusTabProps) {
+  if (!entry || entry.logs.length === 0) {
+    return (
+      <View style={styles.status}>
+        <Pressable
+          role="button"
+          aria-label={`Log ${plantName}'s status`}
+          onPress={onLog}
+          style={({ pressed }) => [styles.plusCircle, pressed && styles.pressed]}>
+          <Ionicons name="add" size={36} color={Brand.primaryDark} />
+        </Pressable>
+        <Text style={styles.statusTitle}>No status logged yet</Text>
+        <Text style={styles.statusBody}>
+          Tap + to record your plant&apos;s health.
+          {entry ? '' : ' This also adds it to My Garden.'}
+        </Text>
       </View>
-      <Text style={styles.statusTitle}>No status logged yet</Text>
-      <Text style={styles.statusBody}>
-        Logging your plant&apos;s health arrives with My Garden in the next update.
-      </Text>
+    );
+  }
+
+  return (
+    <View style={styles.history}>
+      <PrimaryButton label="Log Status" onPress={onLog} />
+      <Card>
+        {entry.logs.map((log) => {
+          const option = healthOption(log.health);
+          return (
+            <View
+              key={log.id}
+              style={styles.logRow}
+              accessible
+              aria-label={`${option.label}, ${formatTimestamp(log.at)}.${log.note ? ` ${log.note}` : ''}`}>
+              <Text style={styles.logEmoji}>{option.emoji}</Text>
+              <View style={styles.logBody}>
+                <Text style={styles.logLabel}>{option.label}</Text>
+                <Text style={styles.logTime}>{formatTimestamp(log.at)}</Text>
+                {log.note ? <Text style={styles.logNote}>{log.note}</Text> : null}
+              </View>
+            </View>
+          );
+        })}
+      </Card>
     </View>
   );
 }
@@ -234,13 +330,17 @@ const styles = StyleSheet.create({
     marginTop: Spacing.four,
     paddingHorizontal: Spacing.four,
   },
+  pressed: {
+    opacity: 0.6,
+  },
   plusCircle: {
     width: 88,
     height: 88,
     borderRadius: 44,
     borderWidth: 2,
     borderStyle: 'dashed',
-    borderColor: Brand.textSecondary,
+    borderColor: Brand.primaryDark,
+    backgroundColor: Brand.card,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: Spacing.two,
@@ -255,5 +355,93 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     color: Brand.textSecondary,
     textAlign: 'center',
+  },
+  history: {
+    gap: Spacing.three,
+  },
+  logRow: {
+    flexDirection: 'row',
+    gap: Spacing.three,
+    paddingVertical: Spacing.two,
+  },
+  logEmoji: {
+    fontSize: 26,
+  },
+  logBody: {
+    flex: 1,
+    gap: 2,
+  },
+  logLabel: {
+    fontSize: 17,
+    fontWeight: '600',
+    color: Brand.text,
+  },
+  logTime: {
+    fontSize: 14,
+    color: Brand.textSecondary,
+  },
+  logNote: {
+    fontSize: 16,
+    lineHeight: 22,
+    color: Brand.text,
+    marginTop: Spacing.one,
+  },
+  inGarden: {
+    backgroundColor: Brand.primarySoft,
+    borderRadius: Radius.medium,
+    padding: Spacing.three,
+    gap: Spacing.two,
+  },
+  inGardenRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+  },
+  inGardenText: {
+    flex: 1,
+    fontSize: 16,
+    fontWeight: '600',
+    color: Brand.primaryDark,
+  },
+  removeLink: {
+    fontSize: 15,
+    color: Brand.textSecondary,
+    textDecorationLine: 'underline',
+  },
+  removeConfirm: {
+    gap: Spacing.two,
+  },
+  removeQuestion: {
+    fontSize: 16,
+    lineHeight: 22,
+    color: Brand.text,
+  },
+  removeButtons: {
+    flexDirection: 'row',
+    gap: Spacing.two,
+  },
+  cancelButton: {
+    flex: 1,
+    alignItems: 'center',
+    paddingVertical: Spacing.two + 2,
+    borderRadius: Radius.small,
+    backgroundColor: Brand.card,
+  },
+  cancelText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: Brand.primaryDark,
+  },
+  removeButton: {
+    flex: 1,
+    alignItems: 'center',
+    paddingVertical: Spacing.two + 2,
+    borderRadius: Radius.small,
+    backgroundColor: '#C0392B',
+  },
+  removeText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#fff',
   },
 });
