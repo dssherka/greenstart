@@ -3,8 +3,11 @@ import { Link } from 'expo-router';
 import type { ComponentProps } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { PlantRow } from '@/components/plant-row';
 import { Card, Screen, SectionLabel } from '@/components/screen';
 import { Brand, Radius, Spacing } from '@/constants/theme';
+import { recommendPlants } from '@/data/recommend';
+import { useProfile } from '@/state/profile';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -15,16 +18,25 @@ const TODAYS_TASKS: { icon: IconName; label: string }[] = [
   { icon: 'cut-outline', label: 'Prune basil' },
 ];
 
+function greeting(hour: number) {
+  if (hour < 12) return 'Good morning! ☀️';
+  if (hour < 18) return 'Good afternoon! 🌤️';
+  return 'Good evening! 🌙';
+}
+
 export default function HomeScreen() {
+  const { profile, editProfile } = useProfile();
+  const picks = profile ? recommendPlants(profile).slice(0, 3) : [];
+
   return (
-    <Screen title="GreenStart" subtitle="Good morning! ☀️">
+    <Screen title="GreenStart" subtitle={greeting(new Date().getHours())}>
       {/* Weather: placeholder until the weather API is connected. */}
       <Card>
         <View style={styles.row}>
           <Ionicons name="sunny-outline" size={28} color={Brand.warning} />
           <View>
             <Text style={styles.weatherTemp}>72°F, Sunny</Text>
-            <Text style={styles.muted}>Boston, MA</Text>
+            <Text style={styles.muted}>{profile?.location ?? 'Your garden'}</Text>
           </View>
         </View>
       </Card>
@@ -45,6 +57,17 @@ export default function HomeScreen() {
         </Link>
       </View>
 
+      {picks.length > 0 ? (
+        <>
+          <SectionLabel>Picked for your garden</SectionLabel>
+          <Card>
+            {picks.map((plant) => (
+              <PlantRow key={plant.id} plant={plant} />
+            ))}
+          </Card>
+        </>
+      ) : null}
+
       <SectionLabel>{"Today's Tasks"}</SectionLabel>
       <Card>
         {TODAYS_TASKS.map((task) => (
@@ -54,6 +77,11 @@ export default function HomeScreen() {
           </View>
         ))}
       </Card>
+
+      <Pressable accessibilityRole="button" onPress={editProfile} hitSlop={8} style={styles.editLink}>
+        <Ionicons name="options-outline" size={18} color={Brand.primaryDark} />
+        <Text style={styles.editText}>Change garden setup</Text>
+      </Pressable>
     </Screen>
   );
 }
@@ -104,5 +132,17 @@ const styles = StyleSheet.create({
   actionText: {
     fontSize: 17,
     fontWeight: '600',
+  },
+  editLink: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing.two,
+    paddingVertical: Spacing.three,
+  },
+  editText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: Brand.primaryDark,
   },
 });

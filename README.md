@@ -4,12 +4,13 @@
 
 GreenStart started as a human-computer interaction (HCI) design project (CS 5340, Northeastern University). It went through user interviews, personas, paper prototyping, usability testing and heuristic evaluation in Figma. This repository turns that tested design into a working app.
 
-> **Status:** early development. The app shell and 4 main tabs are built. Plant data, weather and diagnosis are placeholders. See the [roadmap](#roadmap).
+> **Status:** early development. Onboarding and the 4 main tabs work. Plant data, weather and diagnosis are still placeholders. See the [roadmap](#roadmap).
 
 <p align="center">
-  <img src="docs/screenshots/home.png" width="220" alt="Home screen" />
-  <img src="docs/screenshots/search.png" width="220" alt="Search screen" />
-  <img src="docs/screenshots/diagnose.png" width="220" alt="Diagnose screen" />
+  <img src="docs/screenshots/onboarding-sunlight.png" width="200" alt="Onboarding: sunlight question" />
+  <img src="docs/screenshots/onboarding-done.png" width="200" alt="Onboarding complete with plant picks" />
+  <img src="docs/screenshots/home.png" width="200" alt="Home screen" />
+  <img src="docs/screenshots/search.png" width="200" alt="Search screen" />
 </p>
 
 ## The problem
@@ -24,8 +25,9 @@ GreenStart works like a fitness app's workout plan: it asks a few questions, the
 |---|---|
 | Tab navigation: Home, Search, Diagnose, Garden | ✅ Built |
 | Plant search with difficulty, sunlight and harvest time | ✅ Built (sample data) |
-| Home dashboard: weather, quick actions, today's tasks | 🟡 Layout built, placeholder data |
-| Onboarding: location → sunlight → garden size → experience | ⏳ Planned |
+| Onboarding: location → sunlight → garden size → experience, saved on the device | ✅ Built |
+| Personalized plant picks based on light, space and experience | ✅ Built (sample data) |
+| Home dashboard: weather, quick actions, picks, today's tasks | 🟡 Built; weather and tasks are placeholders |
 | Plant pages with Grow / Maintain / Status tabs | ⏳ Planned |
 | Guided diagnosis → severity rating → treatment plan | ⏳ Planned |
 | My Garden with plant status logging | ⏳ Planned |
@@ -54,6 +56,8 @@ Findings that shaped the app:
 - [Expo Router](https://docs.expo.dev/router/introduction/): file-based navigation
 - TypeScript
 - [Ionicons](https://ionic.io/ionicons) via `@expo/vector-icons`
+- [Async Storage](https://react-native-async-storage.github.io/async-storage/) for saving the profile on the device
+- `expo-haptics` for a success vibration when setup finishes
 
 ## Getting started
 
@@ -84,22 +88,24 @@ npm run lint       # lint
 ```
 src/
 ├── app/                  # Screens (Expo Router: each file is a route)
-│   ├── _layout.tsx       # Root stack
+│   ├── _layout.tsx       # Root stack: onboarding until set up, then tabs
+│   ├── onboarding/       # Welcome, 4 question steps, and the done screen
 │   └── (tabs)/           # Bottom tab navigator
 │       ├── _layout.tsx   # Tab bar config
 │       ├── index.tsx     # Home
 │       ├── search.tsx    # Search
 │       ├── diagnose.tsx  # Diagnose
 │       └── garden.tsx    # Garden
-├── components/           # Shared UI (Screen, Card, SectionLabel)
+├── components/           # Shared UI (Screen, Card, OptionList, PlantRow, buttons)
 ├── constants/theme.ts    # Colors, spacing, radius
-└── data/plants.ts        # Sample plant data (placeholder)
+├── data/                 # Plant data (sample), profile types, recommendation rules
+└── state/                # Saved profile and onboarding answers (React context)
 docs/                     # Design process write-up and screenshots
 ```
 
 ## Roadmap
 
-1. **Onboarding flow** that saves the user's profile, with a back button and progress bar on every step.
+1. ~~**Onboarding flow** that saves the user's profile, with a back button and progress bar on every step.~~ ✅ Done
 2. **Plant database** of about 30 beginner plants, with Grow / Maintain / Status pages.
 3. **My Garden:** add plants, log their status, and show a confirmation after each action.
 4. **Guided diagnosis** of about 10 common problems, with severity and treatment plans.

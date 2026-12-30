@@ -2,6 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { PlantRow } from '@/components/plant-row';
 import { Card, Screen } from '@/components/screen';
 import { Brand, Radius, Spacing } from '@/constants/theme';
 import { SAMPLE_PLANTS } from '@/data/plants';
@@ -21,6 +22,7 @@ export default function SearchScreen() {
           onChangeText={setQuery}
           placeholder="Try “cherry tomato”"
           placeholderTextColor={Brand.textSecondary}
+          accessibilityLabel="Search plants"
           style={styles.input}
           autoCorrect={false}
           returnKeyType="search"
@@ -32,18 +34,7 @@ export default function SearchScreen() {
       ) : (
         <Card>
           {results.map((plant) => (
-            <View key={plant.id} style={styles.row}>
-              <Text style={styles.emoji}>{plant.emoji}</Text>
-              <View style={styles.rowText}>
-                <Text style={styles.name}>{plant.name}</Text>
-                <Text style={styles.meta}>
-                  {plant.sunlight} · {plant.daysToHarvest}
-                </Text>
-              </View>
-              <Text style={[styles.badge, plant.difficulty !== 'Easy' && styles.badgeMedium]}>
-                {plant.difficulty}
-              </Text>
-            </View>
+            <PlantRow key={plant.id} plant={plant} />
           ))}
         </Card>
       )}
@@ -73,40 +64,5 @@ const styles = StyleSheet.create({
     color: Brand.textSecondary,
     textAlign: 'center',
     marginTop: Spacing.four,
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingVertical: Spacing.two,
-  },
-  emoji: {
-    fontSize: 28,
-  },
-  rowText: {
-    flex: 1,
-  },
-  name: {
-    fontSize: 17,
-    fontWeight: '600',
-    color: Brand.text,
-  },
-  meta: {
-    fontSize: 14,
-    color: Brand.textSecondary,
-  },
-  badge: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: Brand.primaryDark,
-    backgroundColor: Brand.primarySoft,
-    paddingHorizontal: Spacing.two,
-    paddingVertical: Spacing.one,
-    borderRadius: Radius.small,
-    overflow: 'hidden',
-  },
-  badgeMedium: {
-    color: Brand.warning,
-    backgroundColor: '#FDF0E3',
   },
 });
