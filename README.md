@@ -37,6 +37,7 @@ GreenStart works like a fitness app's workout plan: it asks a few questions, the
 | Guided diagnosis: pick a plant → tick symptoms → likely cause with confidence, severity meter and treatment plan | ✅ Built (10 conditions, rule-based, not yet expert-reviewed) |
 | My Garden: add plants, log health (Thriving / Okay / Struggling + note), see history; confirmation after every save | ✅ Built, saved on the device |
 | Live local forecast plus frost, heat and rain alerts that name your own plants | ✅ Built ([Open-Meteo](https://open-meteo.com), free, no key) |
+| Weather alerts as phone notifications (opt-in), delivered even when the app is closed | ✅ Built (scheduled on the phone; iOS and Android) |
 
 ## Design process
 
@@ -63,6 +64,7 @@ Findings that shaped the app:
 - Diagnosis is a guided symptom checklist, not camera AI: the final design chose guided selection, and an interviewee distrusted AI apps that misdiagnose. Results show a confidence level, the severity meter testers liked, and "also possible" causes; low-confidence results suggest changing answers or asking a garden center or extension office.
 - The checklist meets usability goal 1: downy mildew, powdery mildew and bacterial wilt on cucumbers all come back at high confidence.
 - Weather alerts were an interviewee's top request ("rather than just waking up one day and it's 100 degrees outside"). Home warns about frost, heat and rain in the next few days and names the plants affected, e.g. "Frost possible tonight: cover your Basil." Rain alerts say to skip watering, another guard against overwatering.
+- Those alerts can also arrive as phone notifications: frost at 4 PM so there's time to cover plants, heat and rain at 7 AM. Permission is asked only when the user taps "Turn on notifications" next to the alerts, not on first launch.
 
 ## Tech stack
 
@@ -70,6 +72,7 @@ Findings that shaped the app:
 - [Expo Router](https://docs.expo.dev/router/introduction/): file-based navigation
 - TypeScript
 - [Ionicons](https://ionic.io/ionicons) via `@expo/vector-icons`
+- `expo-notifications` for scheduled weather-alert notifications
 - [Async Storage](https://react-native-async-storage.github.io/async-storage/) for saving the profile on the device
 - `expo-haptics` for a success vibration when setup finishes
 
@@ -127,12 +130,13 @@ docs/                     # Design process write-up and screenshots
 3. ~~**My Garden:** add plants, log their status, and show a confirmation after each action.~~ ✅ Done
 4. ~~**Guided diagnosis** of about 10 common problems, with severity and treatment plans.~~ ✅ Done
 5. ~~**Weather:** live local forecast plus frost and heat alerts.~~ ✅ Done
-6. **Push notifications** for weather alerts, so warnings arrive even when the app is closed.
-7. **Later:** community Q&A, progress journal, learning paths for intermediate gardeners.
+6. ~~**Notifications** for weather alerts, so warnings arrive even when the app is closed.~~ ✅ Done (rescheduled each time the app loads a forecast)
+7. **Background refresh:** update the forecast and notifications without opening the app (needs a development build to test).
+8. **Later:** community Q&A, progress journal, learning paths for intermediate gardeners.
 
 ## Privacy
 
-Everything you enter (answers, garden, status logs) stays on your device. To show the weather, the app sends the location you typed during setup to [Open-Meteo](https://open-meteo.com) to look up coordinates and the forecast. Nothing else leaves the device.
+Everything you enter (answers, garden, status logs) stays on your device. To show the weather, the app sends the location you typed during setup to [Open-Meteo](https://open-meteo.com) to look up coordinates and the forecast. Notifications are scheduled on the phone itself; no notification server is involved. Nothing else leaves the device.
 
 ## Credits
 

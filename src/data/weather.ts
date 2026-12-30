@@ -124,6 +124,10 @@ export type WeatherAlert = {
   kind: AlertKind;
   title: string;
   body: string;
+  /** The forecast day it is about (YYYY-MM-DD). */
+  date: string;
+  /** Title worded for delivery on that day ("tonight", "today"), for phone notifications. */
+  notifyTitle: string;
 };
 
 const FROST_AT: Record<TempUnit, number> = { F: 36, C: 2 };
@@ -174,6 +178,8 @@ export function buildAlerts(
     const protect = gardenPlants.filter((p) => p.frostTender);
     alerts.push({
       kind: 'frost',
+      date: soon[frostDay].date,
+      notifyTitle: `Frost possible tonight (low ${low}°${unit})`,
       title: `Frost possible ${nightName(soon, frostDay)} (low ${low}°${unit})`,
       body:
         protect.length > 0
@@ -188,6 +194,8 @@ export function buildAlerts(
   if (heatDay !== -1) {
     alerts.push({
       kind: 'heat',
+      date: soon[heatDay].date,
+      notifyTitle: `Heat today (high ${Math.round(soon[heatDay].max)}°${unit})`,
       title: `Heat ${dayName(soon, heatDay)} (high ${Math.round(soon[heatDay].max)}°${unit})`,
       body:
         gardenPlants.length > 0
@@ -200,10 +208,32 @@ export function buildAlerts(
   if (rainDay !== -1) {
     alerts.push({
       kind: 'rain',
+      date: soon[rainDay].date,
+      notifyTitle: `Rain likely today (${soon[rainDay].rainChance}%)`,
       title: `${capitalize(dayName(soon, rainDay))}: rain likely (${soon[rainDay].rainChance}%)`,
       body: 'Skip watering outdoor plants, then check the soil afterward. Overwatering drowns roots.',
     });
   }
 
   return alerts;
+}
+
+// ---- When to notify ----
+
+/** Frost warnings arrive in the afternoon, in time to cover plants; heat and rain at breakfast. */
+const NOTIFY_HOUR: Record<AlertKind, number> = { frost: 16, heat: 7, rain: 7 };
+
+export type ScheduledAlert = { alert: WeatherAlert; at: Date };
+
+/**
+ * When to deliver each alert as a phone notification: on the alert's day at NOTIFY_HOUR, local time.
+ * Times already past are dropped; the user just saw those alerts on Home.
+ */
+export function notificationTimes(alerts: WeatherAlert[], now: Date = new Date()): ScheduledAlert[] {
+  return alerts
+    .map((alert) => {
+      const [y, m, d] = alert.date.split('-').map(Number);
+      return { alert, at: new Date(y, m - 1, d, NOTIFY_HOUR[alert.kind], 0, 0) };
+    })
+    .filter(({ at }) => at.getTime() > now.getTime() + 60_000);
 }

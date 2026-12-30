@@ -1,10 +1,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ComponentProps } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Card } from '@/components/screen';
 import { Brand, Radius, Spacing } from '@/constants/theme';
 import { dayName, weatherInfo, type AlertKind, type WeatherAlert } from '@/data/weather';
+import type { NotifyStatus } from '@/state/notifications';
 import type { WeatherState } from '@/state/use-weather';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -142,6 +143,77 @@ export function WeatherAlerts({ alerts }: { alerts: WeatherAlert[] }) {
   );
 }
 
+type NotifyCardProps = {
+  status: NotifyStatus;
+  scheduledCount: number;
+  onTurnOn: () => void;
+  onTurnOff: () => void;
+  onSendTest: () => void;
+};
+
+/** Opt-in for weather notifications, shown next to the alerts it delivers. */
+export function NotifyCard({ status, scheduledCount, onTurnOn, onTurnOff, onSendTest }: NotifyCardProps) {
+  if (status === 'unsupported' || status === 'loading') return null;
+
+  if (status === 'off') {
+    return (
+      <View style={styles.notify}>
+        <View style={styles.row}>
+          <Ionicons name="notifications-outline" size={24} color={Brand.primaryDark} />
+          <View style={styles.flex}>
+            <Text style={styles.notifyTitle}>Get these alerts on your phone</Text>
+            <Text style={styles.notifyBody}>
+              Frost, heat and rain warnings arrive as notifications, even when GreenStart is closed.
+            </Text>
+          </View>
+        </View>
+        <Pressable role="button" onPress={onTurnOn} style={({ pressed }) => [styles.notifyButton, pressed && styles.pressed]}>
+          <Text style={styles.notifyButtonText}>Turn on notifications</Text>
+        </Pressable>
+      </View>
+    );
+  }
+
+  if (status === 'blocked') {
+    return (
+      <View style={styles.notify}>
+        <View style={styles.row}>
+          <Ionicons name="notifications-off-outline" size={24} color={Brand.warning} />
+          <Text style={[styles.notifyBody, styles.flex]}>
+            Notifications are turned off for GreenStart in your phone&apos;s Settings.
+          </Text>
+        </View>
+        <View style={styles.linkRow}>
+          <Pressable role="button" hitSlop={8} onPress={() => Linking.openSettings()}>
+            <Text style={styles.link}>Open Settings</Text>
+          </Pressable>
+          <Pressable role="button" hitSlop={8} onPress={onTurnOff}>
+            <Text style={styles.linkMuted}>Don&apos;t ask</Text>
+          </Pressable>
+        </View>
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.notifyOn}>
+      <Ionicons name="notifications" size={20} color={Brand.primaryDark} />
+      <Text style={[styles.notifyOnText, styles.flex]}>
+        Weather notifications on
+        {scheduledCount > 0 ? ` · ${scheduledCount} scheduled` : ' · none needed right now'}
+      </Text>
+      {__DEV__ ? (
+        <Pressable role="button" hitSlop={8} onPress={onSendTest}>
+          <Text style={styles.linkSmall}>Test</Text>
+        </Pressable>
+      ) : null}
+      <Pressable role="button" hitSlop={8} onPress={onTurnOff}>
+        <Text style={styles.linkSmall}>Turn off</Text>
+      </Pressable>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
@@ -206,6 +278,62 @@ const styles = StyleSheet.create({
   },
   alerts: {
     gap: Spacing.two,
+  },
+  notify: {
+    backgroundColor: Brand.primarySoft,
+    borderRadius: Radius.medium,
+    padding: Spacing.three,
+    gap: Spacing.three,
+  },
+  notifyTitle: {
+    fontSize: 17,
+    fontWeight: '700',
+    color: Brand.text,
+  },
+  notifyBody: {
+    fontSize: 15,
+    lineHeight: 21,
+    color: Brand.text,
+    marginTop: 2,
+  },
+  notifyButton: {
+    backgroundColor: Brand.primaryDark,
+    borderRadius: Radius.small,
+    paddingVertical: Spacing.two + 4,
+    alignItems: 'center',
+  },
+  notifyButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  pressed: {
+    opacity: 0.8,
+  },
+  linkRow: {
+    flexDirection: 'row',
+    gap: Spacing.four,
+  },
+  linkMuted: {
+    fontSize: 16,
+    color: Brand.textSecondary,
+    textDecorationLine: 'underline',
+  },
+  notifyOn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+    paddingHorizontal: Spacing.one,
+  },
+  notifyOnText: {
+    fontSize: 14,
+    color: Brand.textSecondary,
+  },
+  linkSmall: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: Brand.primaryDark,
+    textDecorationLine: 'underline',
   },
   alert: {
     flexDirection: 'row',

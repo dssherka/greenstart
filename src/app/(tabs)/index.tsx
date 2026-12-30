@@ -4,7 +4,7 @@ import type { ComponentProps } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { PlantRow } from '@/components/plant-row';
-import { WeatherAlerts, WeatherCard } from '@/components/weather-card';
+import { NotifyCard, WeatherAlerts, WeatherCard } from '@/components/weather-card';
 import { Card, Screen, SectionLabel } from '@/components/screen';
 import { Brand, Radius, Spacing } from '@/constants/theme';
 import { daysSinceLastLog, type GardenPlant } from '@/data/garden';
@@ -12,6 +12,7 @@ import { SAMPLE_PLANTS } from '@/data/plants';
 import { recommendPlants } from '@/data/recommend';
 import { buildAlerts } from '@/data/weather';
 import { useGarden } from '@/state/garden';
+import { useWeatherNotifications } from '@/state/notifications';
 import { useProfile } from '@/state/profile';
 import { useWeather } from '@/state/use-weather';
 
@@ -69,15 +70,28 @@ export default function HomeScreen() {
   const tasks = buildTasks(garden);
   const { state: weather, retry } = useWeather(profile?.location);
   const gardenPlants = SAMPLE_PLANTS.filter((p) => garden.some((e) => e.plantId === p.id));
+  const growsIndoors = profile?.gardenSize === 'indoor';
   const alerts =
     weather.status === 'ready'
-      ? buildAlerts(weather.forecast.days, weather.forecast.unit, gardenPlants, profile?.gardenSize === 'indoor')
+      ? buildAlerts(weather.forecast.days, weather.forecast.unit, gardenPlants, growsIndoors)
       : [];
+  // null = no forecast yet, so scheduled notifications are left as they are.
+  const notify = useWeatherNotifications(weather.status === 'ready' ? alerts : null);
 
   return (
     <Screen title="GreenStart" subtitle={greeting(new Date().getHours())}>
       <WeatherCard state={weather} onRetry={retry} onChangeLocation={editProfile} />
       <WeatherAlerts alerts={alerts} />
+      {/* Indoor gardeners get no weather alerts, so there is nothing to notify them about. */}
+      {growsIndoors ? null : (
+        <NotifyCard
+          status={notify.status}
+          scheduledCount={notify.scheduledCount}
+          onTurnOn={notify.turnOn}
+          onTurnOff={notify.turnOff}
+          onSendTest={notify.sendTest}
+        />
+      )}
 
       <SectionLabel>Quick Actions</SectionLabel>
       <View style={styles.actions}>
